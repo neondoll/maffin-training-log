@@ -54,7 +54,6 @@ export default function ExercisesPage() {
   const [sortBy, setSortBy] = useState("lastUsed"); // lastUsed | name
 
   const load = async () => {
-    setLoading(true);
     const [{ data: ex }, { data: comp }, { data: usage }] = await Promise.all([
       supabase.from("exercises").select("*"),
       supabase.from("exercise_components").select("*"),
@@ -75,6 +74,9 @@ export default function ExercisesPage() {
   };
 
   useEffect(() => {
+    // Данные загружаются асинхронно внутри load (setState вызывается после await),
+    // правило не различает этот случай, поэтому отключаем точечно.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     load();
   }, []);
 
@@ -201,20 +203,6 @@ export default function ExercisesPage() {
       return a.name.localeCompare(b.name, "ru");
     });
 
-  const FilterChip = ({ id, label }) => (
-    <button
-      type="button"
-      onClick={() => setFilter(id)}
-      className={`rounded-full px-3 py-1 text-xs transition ${
-        filter === id
-          ? "bg-indigo-600 text-white"
-          : "bg-white text-stone-600 border border-stone-200 hover:bg-stone-50"
-      }`}
-    >
-      {label} <span className="opacity-70">· {counts[id]}</span>
-    </button>
-  );
-
   return (
     <div>
       <div className="flex items-center justify-between gap-3 mb-3">
@@ -228,10 +216,10 @@ export default function ExercisesPage() {
       </div>
 
       <div className="flex flex-wrap items-center gap-2 mb-3">
-        <FilterChip id="all" label="Все" />
-        <FilterChip id="active" label="Активные" />
-        <FilterChip id="stale" label="Пора повторить" />
-        <FilterChip id="hidden" label="Скрытые" />
+        <FilterChip id="all" label="Все" filter={filter} counts={counts} onSelect={setFilter} />
+        <FilterChip id="active" label="Активные" filter={filter} counts={counts} onSelect={setFilter} />
+        <FilterChip id="stale" label="Пора повторить" filter={filter} counts={counts} onSelect={setFilter} />
+        <FilterChip id="hidden" label="Скрытые" filter={filter} counts={counts} onSelect={setFilter} />
         <button
           type="button"
           onClick={() => setSortBy(s => s === "lastUsed" ? "name" : "lastUsed")}
@@ -341,17 +329,17 @@ export default function ExercisesPage() {
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                     <span className="font-medium text-stone-800 break-words">{ex.name}</span>
                     <span className={`rounded-full text-xs px-2 py-0.5 ${STATUS_CHIP[status]}`}>
-        {formatDays(days)}
-      </span>
+                      {formatDays(days)}
+                    </span>
                     {childCount > 0 && (
                       <span className="rounded-full bg-indigo-50 text-indigo-700 text-xs px-2 py-0.5">
-          {childCount} в составе
-        </span>
+                        {childCount} в составе
+                      </span>
                     )}
                     {ex.is_hidden && (
                       <span className="rounded-full bg-stone-100 text-stone-500 text-xs px-2 py-0.5">
-          скрыто
-        </span>
+                        скрыто
+                      </span>
                     )}
                   </div>
                   {ex.description && (
@@ -406,5 +394,21 @@ export default function ExercisesPage() {
         </ul>
       )}
     </div>
+  );
+}
+
+function FilterChip({ id, label, filter, counts, onSelect }) {
+  return (
+    <button
+      type="button"
+      onClick={() => onSelect(id)}
+      className={`rounded-full px-3 py-1 text-xs transition ${
+        filter === id
+          ? "bg-indigo-600 text-white"
+          : "bg-white text-stone-600 border border-stone-200 hover:bg-stone-50"
+      }`}
+    >
+      {label} <span className="opacity-70">· {counts[id]}</span>
+    </button>
   );
 }

@@ -217,9 +217,10 @@ export default function SessionForm({
           })}
         </div>
 
-        <div className="flex gap-2 mt-3 pt-3 border-t border-stone-100">
+        <div className="flex flex-col sm:flex-row gap-2 mt-3 pt-3 border-t border-stone-100">
           <input
-            type="text" value={newExName}
+            type="text"
+            value={newExName}
             onChange={e => setNewExName(e.target.value)}
             onKeyDown={e => {
               if (e.key === "Enter") {
@@ -228,12 +229,13 @@ export default function SessionForm({
               }
             }}
             placeholder="Новое упражнение…"
-            className="flex-1 rounded-lg border border-stone-300 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+            className="w-full min-w-0 flex-1 rounded-lg border border-stone-300 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
           />
           <button
-            type="button" onClick={addExercise}
+            type="button"
+            onClick={addExercise}
             disabled={addingEx || !newExName.trim()}
-            className="rounded-lg bg-stone-200 hover:bg-stone-300 disabled:opacity-50 text-stone-700 text-sm font-medium px-3 py-1.5 transition"
+            className="w-full sm:w-auto rounded-lg bg-stone-200 hover:bg-stone-300 disabled:opacity-50 text-stone-700 text-sm font-medium px-3 py-1.5 transition"
           >
             {addingEx ? "…" : "+ Добавить"}
           </button>
