@@ -26,7 +26,7 @@ export default function Auth() {
         className="w-full max-w-sm bg-white rounded-2xl shadow-sm border border-stone-200 p-6 space-y-4"
       >
         <div className="text-center space-y-1">
-          <h1 className="text-xl font-semibold text-stone-800">🐶 Дневник Маффин</h1>
+          <h1 className="text-xl font-semibold text-stone-800">🐶 Дневник Маффина</h1>
           <p className="text-sm text-stone-500">Вход для тех, кто тренирует</p>
         </div>
         <input
