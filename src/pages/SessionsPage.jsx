@@ -1,6 +1,7 @@
 import * as Tabs from "@radix-ui/react-tabs";
 import { useEffect, useState } from "react";
 
+import DailyPlan from "../components/DailyPlan";
 import SessionForm from "../components/SessionForm";
 import { supabase } from "../utils/supabase";
 
@@ -106,6 +107,8 @@ export default function SessionsPage() {
           onExerciseAdded={(ex) => setExercises(prev => [ex, ...prev])}
         />
       )}
+
+      <DailyPlan exercises={exercises} />
 
       {dates.length === 0 && !editing && (
         <p className="text-sm text-stone-500">
