@@ -143,6 +143,11 @@ export default function SessionsPage() {
                       <span className="text-sm text-stone-500">
                         · {s.duration_min} мин · {s.mood || "—"}
                       </span>
+                      {s.location && (
+                        <span className="rounded-full bg-stone-100 text-stone-600 text-xs px-2 py-0.5">
+                          {s.location === "дома" ? "🏠 дома" : "🌳 улица"}
+                        </span>
+                      )}
                     </div>
 
                     {s.notes && (

@@ -2,9 +2,16 @@ import { useEffect, useState } from "react";
 
 import { supabase } from "../utils/supabase";
 
+const LOCATIONS = [
+  { value: "", label: "— место" },
+  { value: "дома", label: "🏠 дома" },
+  { value: "улица", label: "🌳 улица" },
+];
+
 export default function DailyPlan({ exercises }) {
   const [items, setItems] = useState([]);
   const [selectedId, setSelectedId] = useState("");
+  const [selectedLocation, setSelectedLocation] = useState("");
   const [adding, setAdding] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const today = new Date().toISOString().slice(0, 10);
@@ -29,6 +36,7 @@ export default function DailyPlan({ exercises }) {
     const { error } = await supabase.from("plan_items").insert({
       date: today,
       exercise_id: Number(selectedId),
+      location: selectedLocation || null,
     });
     setAdding(false);
     if (error) {
@@ -36,6 +44,7 @@ export default function DailyPlan({ exercises }) {
       return;
     }
     setSelectedId("");
+    setSelectedLocation("");
     load();
   };
 
@@ -48,6 +57,19 @@ export default function DailyPlan({ exercises }) {
     if (error) {
       setItems(prev => prev.map(i => i.id === item.id ? { ...i, completed: item.completed } : i));
       alert(error.message);
+    }
+  };
+
+  const setLocation = async (item, value) => {
+    const next = value || null;
+    setItems(prev => prev.map(i => i.id === item.id ? { ...i, location: next } : i));
+    const { error } = await supabase
+      .from("plan_items")
+      .update({ location: next })
+      .eq("id", item.id);
+    if (error) {
+      alert(error.message);
+      load();
     }
   };
 
@@ -88,8 +110,7 @@ export default function DailyPlan({ exercises }) {
         <span className="text-base font-semibold text-stone-800">📋 План на сегодня</span>
         <span className={`text-xs ${summaryCls}`}>· {summary}</span>
         <svg
-          viewBox="0 0 20 20"
-          fill="currentColor"
+          viewBox="0 0 20 20" fill="currentColor"
           className={`ml-auto w-4 h-4 text-stone-400 shrink-0 transition-transform ${expanded ? "rotate-180" : ""}`}
           aria-hidden="true"
         >
@@ -118,12 +139,23 @@ export default function DailyPlan({ exercises }) {
                     className="mt-1 w-4 h-4 rounded border-stone-300 text-indigo-600 focus:ring-indigo-500 shrink-0"
                   />
                   <div className="flex-1 min-w-0">
-                    <div
-                      className={`text-sm break-words ${
-                        item.completed ? "line-through text-stone-400" : "text-stone-800 font-medium"
-                      }`}
-                    >
-                      {item.exercises?.name || "—"}
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <span
+                        className={`text-sm break-words ${
+                          item.completed ? "line-through text-stone-400" : "text-stone-800 font-medium"
+                        }`}
+                      >
+                        {item.exercises?.name || "—"}
+                      </span>
+                      <select
+                        value={item.location || ""}
+                        onChange={e => setLocation(item, e.target.value)}
+                        className="rounded-md border border-stone-200 bg-white px-1.5 py-0.5 text-xs text-stone-600 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                      >
+                        {LOCATIONS.map(o => (
+                          <option key={o.value} value={o.value}>{o.label}</option>
+                        ))}
+                      </select>
                     </div>
                     {item.exercises?.description && (
                       <div className="text-xs text-stone-500 mt-0.5 whitespace-pre-wrap break-words">
@@ -155,6 +187,15 @@ export default function DailyPlan({ exercises }) {
               </option>
               {available.map(ex => (
                 <option key={ex.id} value={ex.id}>{ex.name}</option>
+              ))}
+            </select>
+            <select
+              value={selectedLocation}
+              onChange={e => setSelectedLocation(e.target.value)}
+              className="w-full sm:w-auto rounded-lg border border-stone-300 px-3 py-1.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+            >
+              {LOCATIONS.map(o => (
+                <option key={o.value} value={o.value}>{o.label}</option>
               ))}
             </select>
             <button

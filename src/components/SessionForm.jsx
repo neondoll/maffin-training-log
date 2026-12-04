@@ -36,6 +36,7 @@ export default function SessionForm({
   const [addingEx, setAddingEx] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
+  const [location, setLocation] = useState(session?.location ?? "");
 
   const componentsByParent = {};
   for (const c of exerciseComponents) {
@@ -84,7 +85,7 @@ export default function SessionForm({
     setSaving(true);
     setError(null);
 
-    const payload = { date, duration_min: duration, mood, notes, has_video: hasVideo };
+    const payload = { date, duration_min: duration, mood, notes, has_video: hasVideo, location: location || null };
     let sessionId;
 
     if (isEdit) {
@@ -139,7 +140,7 @@ export default function SessionForm({
         {isEdit ? "Редактировать тренировку" : "Новая тренировка"}
       </h2>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <label className="block">
           <span className="block text-xs text-stone-500 mb-1">Дата</span>
           <input type="date" value={date} onChange={e => setDate(e.target.value)} required className={inputCls} />
@@ -155,6 +156,14 @@ export default function SessionForm({
           <span className="block text-xs text-stone-500 mb-1">Как прошло занятие</span>
           <select value={mood} onChange={e => setMood(e.target.value)} className={inputCls}>
             {MOODS.map(m => <option key={m}>{m}</option>)}
+          </select>
+        </label>
+        <label className="block">
+          <span className="block text-xs text-stone-500 mb-1">Где</span>
+          <select value={location} onChange={e => setLocation(e.target.value)} className={inputCls}>
+            <option value="">— не указано</option>
+            <option value="дома">🏠 дома</option>
+            <option value="улица">🌳 улица</option>
           </select>
         </label>
       </div>
